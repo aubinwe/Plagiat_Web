@@ -1,0 +1,281 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificat de Conformité - {{ document.code_doc }}</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Signature Font & Main Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Great+Vibes&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Inter', sans-serif;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .certificate-container {
+            background: white;
+            width: 100%;
+            max-width: 900px;
+            padding: 4rem;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+            position: relative;
+            border: 10px solid #1e3a8a; /* IBAM Blue */
+            outline: 2px solid #cbd5e1;
+            outline-offset: -12px;
+            overflow: hidden;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* IBAM Watermark */
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.03;
+            width: 60%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .content-layer {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cert-header {
+            text-align: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .cert-title {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            color: #1e3a8a;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            margin-top: 1rem;
+        }
+        
+        .badge-cert {
+            display: inline-flex;
+            align-items: center;
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            padding: 8px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(22, 101, 52, 0.1);
+        }
+
+        .text-lead {
+            font-size: 1.25rem;
+            color: #475569;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            text-align: justify;
+        }
+        
+        .doc-details {
+            background: #f8fafc;
+            padding: 2rem;
+            border-radius: 8px;
+            border-left: 5px solid #1e3a8a;
+            margin-bottom: 3rem;
+        }
+
+        .doc-details p {
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .doc-details h5 {
+            font-family: 'Cinzel', serif;
+            color: #1e293b;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        /* Signatures Section */
+        .signature-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 4rem;
+        }
+
+        .signature-block {
+            text-align: center;
+            width: 300px;
+            position: relative;
+        }
+
+        .signature-line {
+            border-top: 1px solid #64748b;
+            margin-bottom: 0.5rem;
+            padding-top: 0.5rem;
+        }
+
+        .signature-font {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3rem;
+            color: #1e3a8a;
+            line-height: 0.5;
+            transform: rotate(-3deg);
+            margin-bottom: 1rem;
+        }
+
+        /* IBAM CSS STAMP */
+        .stamp-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin-bottom: -50px;
+            transform: rotate(15deg);
+            opacity: 0.85;
+            mix-blend-mode: multiply;
+            z-index: 5;
+        }
+
+        .stamp {
+            position: absolute;
+            inset: 0;
+            border: 4px solid #dc2626; /* Red ink */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #dc2626;
+        }
+        
+        .stamp::before {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border: 1px dashed #dc2626;
+            border-radius: 50%;
+        }
+
+        .stamp-text-center {
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            font-size: 1.5rem;
+            line-height: 1;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .stamp-date {
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-top: 5px;
+            font-family: monospace;
+        }
+
+        /* Print Button */
+        .print-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 100;
+            border-radius: 50px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .certificate-container { border: 15px solid #1e3a8a; outline: 3px solid #1e3a8a; box-shadow: none; max-width: 100%; top: 0; left: 0; margin: 0; }
+            .print-btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <button onclick="window.print()" class="btn btn-primary btn-lg print-btn px-4">
+        <i class="bi bi-printer-fill me-2"></i>Imprimer / PDF
+    </button>
+
+    <div class="certificate-container">
+        <!-- Logo en filigrane (Optionnel) -->
+        <img src="{% static 'images/logo_ibam.png' %}" class="watermark" alt="Watermark">
+
+        <div class="content-layer">
+            
+            <div class="cert-header">
+                <img src="{% static 'images/logo_ibam.png' %}" alt="IBAM Logo" height="80" class="mb-3">
+                <br>
+                <div class="badge-cert">
+                    <i class="bi bi-patch-check-fill me-2 fs-5"></i> ORIGINALITÉ GARANTIE
+                </div>
+                <h1 class="cert-title">CERTIFICAT DE CONFORMITÉ <br> ET D'INTÉGRITÉ ACADÉMIQUE</h1>
+                <p class="text-slate-500 mt-2">Délivré par la Direction de l'Institut Burkinabè des Arts et Métiers (IBAM)</p>
+            </div>
+
+            <div class="text-lead text-center">
+                Nous, l'Institut Burkinabè des Arts et Métiers, attestons par la présente que le document académique référencé ci-dessous a été soumis avec succès à notre <strong>Intelligence Artificielle d'Analyse Sémantique SBERT</strong>.
+                <br><br>
+                Suite à un audit profond du texte et une validation par notre Coordonnateur de Filière, nous certifions que le travail présenté fait preuve d'une originalité conforme aux exigences scientifiques de notre institution.
+            </div>
+
+            <div class="doc-details">
+                <h5>Détails du Rapport Visé</h5>
+                <p><strong>Code Document :</strong> <span class="font-monospace text-primary">{{ document.code_doc }}</span></p>
+                <p><strong>Auteur (Étudiant) :</strong> {{ document.auteur.get_full_name }}</p>
+                <p><strong>Titre de l'Œuvre :</strong> <em>{{ document.titre }}</em></p>
+                <p><strong>Date de Validation:</strong> {{ document.documents_valides.last.date_chargement|date:"d F Y"|default:"Récente" }}</p>
+            </div>
+
+            <div class="signature-section">
+                <!-- IBAM Stamp (Pure CSS) -->
+                <div class="stamp-container">
+                    <div class="stamp">
+                        <div class="stamp-text-center">IBAM</div>
+                        <div style="font-size: 0.6rem; font-weight: bold; margin-top: 2px;">DOCUMENT</div>
+                        <div style="font-size: 0.8rem; font-weight: bold; border-top: 1px solid #dc2626; border-bottom: 1px solid #dc2626; padding: 2px 5px; margin-top: 2px;">CONFORME</div>
+                        <div class="stamp-date">{% now "d/m/Y" %}</div>
+                    </div>
+                </div>
+
+                <!-- Signature DA -->
+                <div class="signature-block">
+                    <div class="signature-font">
+                        {% if document.valide_par_da %}
+                            {{ document.valide_par_da.first_name }}
+                        {% else %}
+                            Direction IBAM
+                        {% endif %}
+                    </div>
+                    <div class="signature-line">
+                        <strong>{% if document.valide_par_da %}{{ document.valide_par_da.get_full_name }}{% else %}Le Directeur Académique{% endif %}</strong><br>
+                        <span class="text-muted small">Validateur Officiel IBAM</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <small class="text-muted" style="font-size: 0.70rem;">Ce document électronique est généré automatiquement et fait foi au sein de l'établissement IBAM. Route ID: {{ document.id }}-{{ document.code_doc }}</small>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

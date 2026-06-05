@@ -1,0 +1,446 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block sidebar_menu %}
+<div class="nav flex-column nav-pills">
+    <a href="{% url 'cordo_dashboard' %}" class="nav-link text-start mb-2">
+        <i class="bi bi-arrow-left me-2"></i> Retour au Dashboard
+    </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+{% with res=rapport.details_json doc=rapport.analyse.document_cible %}
+
+<div class="row g-4 mb-4">
+    <!-- En-tête du rapport -->
+    <div class="col-12">
+        <div class="mini-card p-0 overflow-hidden">
+            <div class="d-flex align-items-center" style="background: linear-gradient(135deg, #0f172a, #1e293b); padding: 2rem;">
+                <div class="flex-grow-1 text-white">
+                    <span class="badge bg-white bg-opacity-10 text-white rounded-pill x-small mb-2">
+                        VERDICT ALGORITHMIQUE MASTERCLASS — {{ rapport.code_rapport }}
+                    </span>
+                    <h4 class="fw-black mb-1">{{ doc.titre|truncatechars:60 }}</h4>
+                    <p class="mb-0 opacity-50 small">
+                        Étudiant : {{ doc.auteur.get_full_name }} &nbsp;|&nbsp; 
+                        Analysé le : {{ rapport.date_generation|date:"d M Y à H:i" }}
+                    </p>
+                </div>
+                <div class="text-center text-white ms-4">
+                    <div class="display-3 fw-black {% if rapport.taux_global > 20 %}text-danger{% else %}text-success{% endif %}" style="line-height:1;">
+                        {{ rapport.taux_global }}%
+                    </div>
+                    <small class="opacity-50 x-small d-block mt-1">Taux de Plagiat</small>
+                </div>
+            </div>
+            <!-- barre de progression animée -->
+            <div class="progress" style="height: 8px; border-radius: 0;" id="progressBar">
+                <div class="progress-bar progress-bar-striped progress-bar-animated
+                    {% if rapport.taux_global > 20 %}bg-danger{% else %}bg-success{% endif %}"
+                     style="width: 0%;" id="progressFill"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Score et Jauges -->
+    <div class="col-md-4">
+        <div class="mini-card h-100">
+            <h6 class="fw-bold mb-4 text-slate-700"><i class="bi bi-speedometer2 me-2 text-indigo-600"></i>Métriques Détectées</h6>
+            
+            <div class="mb-4">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="x-small fw-bold text-slate-500">TAUX DE PLAGIAT GLOBAL</span>
+                    <span class="fw-black {% if rapport.taux_global > 20 %}text-danger{% else %}text-success{% endif %}">{{ rapport.taux_global }}%</span>
+                </div>
+                <div class="progress" style="height: 10px; border-radius:10px;">
+                    <div class="progress-bar {% if rapport.taux_global > 20 %}bg-danger{% else %}bg-success{% endif %}"
+                         style="width:{{ rapport.taux_global }}%; border-radius:10px;"></div>
+                </div>
+            </div>
+
+            {% if res.resume_global %}
+            <div class="mb-4">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="x-small fw-bold text-slate-500">DENSITÉ DE FRAUDE</span>
+                    <span class="fw-bold text-amber-600">{{ res.resume_global.fraud_density }}%</span>
+                </div>
+                <div class="progress" style="height: 6px; border-radius:10px;">
+                    <div class="progress-bar bg-warning" style="width:{{ res.resume_global.fraud_density }}%; border-radius:10px;"></div>
+                </div>
+            </div>
+
+            <div class="row g-2 text-center">
+                <div class="col-4">
+                    <div class="mini-card p-2 m-0 bg-slate-50">
+                        <div class="fw-black text-slate-800">{{ res.resume_global.segments_analyses }}</div>
+                        <div class="x-small text-slate-500">Analysés</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="mini-card p-2 m-0 bg-rose-50">
+                        <div class="fw-black text-rose-600">{{ res.resume_global.segments_suspects }}</div>
+                        <div class="x-small text-slate-500">Suspects</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="mini-card p-2 m-0 bg-slate-100">
+                        <div class="fw-black text-slate-500">{{ res.resume_global.segments_boilerplate_exclus|default:"0" }}</div>
+                        <div class="x-small text-slate-400">Exclus</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Note filtre anti-boilerplate -->
+            {% if res.resume_global.segments_boilerplate_exclus %}
+            <div class="mt-3 p-2 rounded-3" style="background: #fffbeb; border-left: 3px solid #f59e0b;">
+                <p class="x-small text-amber-700 mb-0">
+                    <i class="bi bi-funnel-fill me-1"></i>
+                    <strong>{{ res.resume_global.segments_boilerplate_exclus }} segment(s)</strong> exclus du calcul
+                    (sections communes IBAM : remerciements, noms de diagrammes, sigles, pages standards).
+                </p>
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Diagnostic IA -->
+    <div class="col-md-4">
+        <div class="mini-card h-100">
+            <h6 class="fw-bold mb-4 text-slate-700"><i class="bi bi-cpu-fill me-2 text-indigo-600"></i>Diagnostic IA</h6>
+            
+            {% if res.resume_global %}
+            <div class="mb-3 p-3 rounded-4 {% if rapport.taux_global > 50 %}bg-rose-50 border border-rose-100{% elif rapport.taux_global > 20 %}bg-amber-50 border border-amber-100{% else %}bg-emerald-50 border border-emerald-100{% endif %}">
+                <div class="fw-black fs-5 mb-1 {% if rapport.taux_global > 50 %}text-rose-700{% elif rapport.taux_global > 20 %}text-amber-700{% else %}text-emerald-700{% endif %}">
+                    RISQUE {{ res.resume_global.niveau_risque }}
+                </div>
+                <p class="small mb-0 {% if rapport.taux_global > 50 %}text-rose-600{% elif rapport.taux_global > 20 %}text-amber-600{% else %}text-emerald-600{% endif %}">
+                    {% if rapport.taux_global > 50 %}
+                        Le document présente des similarités critiques avec le corpus de référence. Une copie directe de passages est fortement probable.
+                    {% elif rapport.taux_global > 20 %}
+                        Des passages suspects ont été identifiés. Une révision et un diagnostic de ces similarités sont recommandés avant toute validation.
+                    {% else %}
+                        Le document présente une intégrité satisfaisante. Aucun plagiat significatif n'a été signalé par le moteur SBERT.
+                    {% endif %}
+                </p>
+            </div>
+            {% endif %}
+
+            {% if res.diagnostic %}
+            <div class="list-group list-group-flush">
+                <div class="list-group-item px-0 d-flex justify-content-between align-items-center border-0 py-2">
+                    <span class="x-small fw-bold text-slate-600">Copie Directe</span>
+                    {% if res.diagnostic.copie_directe %}
+                        <span class="badge bg-danger rounded-pill">DÉTECTÉE</span>
+                    {% else %}
+                        <span class="badge bg-success rounded-pill">Aucune</span>
+                    {% endif %}
+                </div>
+                <div class="list-group-item px-0 d-flex justify-content-between align-items-center border-0 py-2">
+                    <span class="x-small fw-bold text-slate-600">Paraphrase</span>
+                    {% if res.diagnostic.paraphrase_detectee %}
+                        <span class="badge bg-warning text-dark rounded-pill">DÉTECTÉE</span>
+                    {% else %}
+                        <span class="badge bg-success rounded-pill">Aucune</span>
+                    {% endif %}
+                </div>
+                <div class="list-group-item px-0 d-flex justify-content-between align-items-center border-0 py-2">
+                    <span class="x-small fw-bold text-slate-600">Score TF-IDF</span>
+                    <span class="badge bg-slate-200 text-slate-700 rounded-pill">{{ res.tfidf_insight|default:"0" }}%</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Actions du Coordonnateur avec notification -->
+    <div class="col-md-4">
+        <div class="mini-card h-100">
+            <h6 class="fw-bold mb-3 text-slate-700"><i class="bi bi-send-fill me-2 text-indigo-600"></i>Décision & Notification</h6>
+            <p class="x-small text-slate-500 mb-3">Rédigez votre message et notifiez la partie concernée en un clic.</p>
+
+            <!-- Options de Décision -->
+            <div class="alert bg-slate-50 border border-slate-100 rounded-4 py-2 px-3 x-small mb-3">
+                <i class="bi bi-info-circle-fill text-slate-500 me-1"></i>
+                <strong class="text-slate-700">Sélectionnez une action.</strong> Vous pouvez rejeter le document ou le valider pour la DA.
+            </div>
+
+            <!-- Validation DA -->
+            <form action="{% url 'imputer_da' doc.id %}" method="post" class="mb-3">
+                {% csrf_token %}
+                <div class="mb-2">
+                    <label class="x-small fw-bold text-slate-500 mb-1 d-block">MESSAGE POUR LE DA (optionnel)</label>
+                    <textarea name="message_da" class="form-control form-control-sm rounded-3" rows="2"
+                        placeholder="Ex: Le rapport est conforme. Je le valide pour certification."></textarea>
+                </div>
+                <button type="submit" class="btn btn-success w-100 rounded-pill fw-bold py-2 mb-2">
+                    <i class="bi bi-send-check-fill me-2"></i>Accepter & Notifier DA
+                </button>
+            </form>
+
+            <!-- Rejet -->
+            <form action="{% url 'rejeter_document_cordo' doc.id %}" method="post" class="border-top pt-3">
+                {% csrf_token %}
+                <div class="mb-2">
+                    <label class="x-small fw-bold text-slate-500 mb-1 d-block">MESSAGE POUR L'ÉTUDIANT (optionnel)</label>
+                    <textarea name="message_etudiant" class="form-control form-control-sm rounded-3" rows="2"
+                        placeholder="Ex: Votre rapport nécessite une révision."></textarea>
+                </div>
+                <button type="submit" class="btn btn-danger w-100 rounded-pill fw-bold py-2">
+                    <i class="bi bi-x-circle-fill me-2"></i>Rejeter & Notifier l'Étudiant
+                </button>
+            </form>
+
+            <div class="d-grid gap-2 mt-2">
+                {% if rapport.pdf_report %}
+                <a href="{{ rapport.pdf_report.url }}" target="_blank" class="btn btn-outline-secondary rounded-pill btn-sm">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>Certificat PDF
+                </a>
+                {% endif %}
+                <a href="{% url 'cordo_dashboard' %}" class="btn btn-light rounded-pill btn-sm text-slate-500">
+                    <i class="bi bi-arrow-left me-1"></i>Retour au Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- === ANALYSE PAR CHAPITRE === -->
+{% if res.analyse_par_chapitre %}
+<div class="mini-card p-0 overflow-hidden mb-4">
+    <div class="p-4 d-flex justify-content-between align-items-center" style="background: #0f172a;">
+        <div>
+            <h6 class="fw-bold mb-0 text-white"><i class="bi bi-journals me-2 text-indigo-400"></i>Analyse par Chapitre</h6>
+            <small class="opacity-50 text-white x-small">
+                Score global basé sur <strong>{{ res.resume_global.nb_chapitres_contenu }} chapitre(s) contenu</strong> — 
+                {{ res.resume_global.nb_chapitres_standard }} section(s) standard affichée(s) séparément
+            </small>
+        </div>
+        <div class="text-end">
+            <div class="text-white fw-black fs-4">{{ rapport.taux_global }}%</div>
+            <small class="text-white opacity-40 x-small">Score officiel</small>
+        </div>
+    </div>
+
+    <!-- Légende -->
+    <div class="px-4 py-2 bg-slate-50 d-flex gap-3 flex-wrap border-bottom">
+        <span class="x-small"><span class="badge bg-indigo-50 text-indigo-700 rounded-pill">CONTENU</span> Inclus dans le score global</span>
+        <span class="x-small"><span class="badge bg-slate-100 text-slate-500 rounded-pill">STANDARD</span> Affiché séparément (non compté)</span>
+    </div>
+
+    <!-- Accordéon Bootstrap -->
+    <div class="accordion accordion-flush" id="accordionChapitres">
+        {% for ch in res.analyse_par_chapitre %}
+        <div class="accordion-item" style="border-bottom: 1px solid #f1f5f9;">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed py-3 px-4" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#ch{{ forloop.counter }}"
+                        style="font-size: 13px; background: white;">
+                    <!-- Type badge -->
+                    {% if ch.inclus_score %}
+                        <span class="badge bg-indigo-50 text-indigo-700 rounded-pill x-small me-2">CONTENU</span>
+                    {% else %}
+                        <span class="badge bg-slate-100 text-slate-500 rounded-pill x-small me-2">STANDARD</span>
+                    {% endif %}
+                    <!-- Titre chapitre -->
+                    <span class="fw-bold text-slate-800 flex-grow-1 text-truncate" style="max-width: 400px;">
+                        {{ ch.titre|truncatechars:60 }}
+                    </span>
+                    <!-- Score -->
+                    <span class="ms-auto me-4 fw-black
+                        {% if ch.score > 30 %}text-danger
+                        {% elif ch.score > 15 %}text-amber-600
+                        {% else %}text-success{% endif %}"
+                        style="font-size: 15px; min-width: 55px; text-align: right;">
+                        {{ ch.score }}%
+                    </span>
+                    <!-- Barre mini -->
+                    <div class="progress me-3" style="width: 80px; height: 6px; border-radius: 10px;">
+                        <div class="progress-bar
+                            {% if ch.score > 30 %}bg-danger{% elif ch.score > 15 %}bg-warning{% else %}bg-success{% endif %}"
+                             style="width: {{ ch.score }}%; border-radius: 10px;"></div>
+                    </div>
+                </button>
+            </h2>
+            <div id="ch{{ forloop.counter }}" class="accordion-collapse collapse">
+                <div class="accordion-body p-4 bg-slate-50">
+                    <!-- Stats rapides -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-auto">
+                            <div class="x-small text-slate-500"><strong>Segments analysés :</strong> {{ ch.segments_analyses }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="x-small text-slate-500"><strong>Suspects :</strong> <span class="text-danger fw-bold">{{ ch.segments_suspects }}</span></div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="x-small text-slate-500"><strong>Densité fraude :</strong> {{ ch.fraud_density }}%</div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="x-small text-slate-500"><strong>TF-IDF :</strong> {{ ch.tfidf_score }}%</div>
+                        </div>
+                        {% if not ch.inclus_score %}
+                        <div class="col-12">
+                            <div class="alert alert-warning py-2 px-3 mb-0 small" style="border-radius: 10px;">
+                                <i class="bi bi-info-circle me-1"></i>
+                                <strong>Section standard :</strong> Ce chapitre n'est pas inclus dans le score global car il contient du contenu institutionnel commun à tous les rapports IBAM.
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Détails des segments suspects -->
+                    {% if ch.details %}
+                    <table class="table table-sm table-hover align-middle mb-0 bg-white rounded-3 overflow-hidden">
+                        <thead class="x-small fw-bold text-slate-500 bg-slate-50">
+                            <tr>
+                                <th class="ps-3 py-2">EXTRAIT SUSPECT</th>
+                                <th class="py-2">SOURCE</th>
+                                <th class="py-2 text-center">SCORE</th>
+                                <th class="py-2">TYPE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for seg in ch.details %}
+                            <tr>
+                                <td class="ps-3 py-2" style="max-width: 300px;">
+                                    <p class="x-small mb-0 fst-italic text-slate-700">"{{ seg.extrait|truncatechars:110 }}"</p>
+                                </td>
+                                <td class="py-2">
+                                    <span class="x-small text-indigo-600 fw-bold">{{ seg.source|truncatechars:35 }}</span>
+                                </td>
+                                <td class="py-2 text-center">
+                                    <span class="badge rounded-pill
+                                        {% if seg.score > 74 %}bg-danger
+                                        {% elif seg.score > 58 %}bg-warning text-dark
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ seg.score }}%
+                                    </span>
+                                </td>
+                                <td class="py-2">
+                                    <span class="x-small fw-bold
+                                        {% if seg.score > 74 %}text-danger
+                                        {% elif seg.score > 58 %}text-amber-600
+                                        {% else %}text-slate-500{% endif %}">
+                                        {{ seg.type }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="x-small text-slate-400 mb-0 text-center py-2">
+                        <i class="bi bi-patch-check-fill text-success me-1"></i> Aucun passage suspect dans ce chapitre.
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Top passages suspects (chapitres contenu seulement) -->
+{% if res.analyse_detaillee %}
+<div class="mini-card p-0 overflow-hidden">
+    <div class="p-4 bg-slate-900 text-white d-flex justify-content-between align-items-center">
+        <div>
+            <h6 class="fw-bold mb-0"><i class="bi bi-exclamation-triangle-fill me-2 text-rose-400"></i>Top Passages Suspects — Chapitres Contenu</h6>
+            <small class="opacity-50 x-small">Extraits classés par score décroissant (moteur TF-IDF + SBERT)</small>
+        </div>
+        <span class="badge bg-white bg-opacity-10 rounded-pill">{{ res.analyse_detaillee|length }} passages</span>
+    </div>
+    <div style="max-height: 400px; overflow-y: auto;">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-slate-50 x-small fw-bold text-slate-500 position-sticky" style="top:0;">
+                <tr>
+                    <th class="ps-4 py-3">EXTRAIT</th>
+                    <th class="py-3">SOURCE</th>
+                    <th class="py-3 text-center">SCORE</th>
+                    <th class="py-3">TYPE</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for seg in res.analyse_detaillee %}
+                <tr>
+                    <td class="ps-4 py-3" style="max-width:260px;">
+                        <p class="x-small mb-0 fst-italic text-slate-700">"{{ seg.extrait|truncatechars:110 }}"</p>
+                    </td>
+                    <td class="py-3">
+                        <span class="x-small fw-bold text-indigo-600">{{ seg.source|truncatechars:38 }}</span>
+                    </td>
+                    <td class="py-3 text-center">
+                        <span class="badge rounded-pill fw-bold
+                            {% if seg.score > 74 %}bg-danger
+                            {% elif seg.score > 58 %}bg-warning text-dark
+                            {% else %}bg-secondary{% endif %}">
+                            {{ seg.score }}%
+                        </span>
+                    </td>
+                    <td class="py-3">
+                        <span class="x-small fw-bold {% if seg.score > 74 %}text-danger{% elif seg.score > 58 %}text-amber-600{% else %}text-secondary{% endif %}">
+                            {{ seg.type }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="mini-card text-center py-5">
+    <i class="bi bi-patch-check-fill text-success display-4 mb-3 d-block"></i>
+    <h5 class="fw-bold text-slate-800">Aucun Plagiat Significatif Détecté</h5>
+    <p class="text-slate-500 mb-0">Les chapitres contenu du rapport présentent un niveau d'originalité satisfaisant.</p>
+</div>
+{% endif %}
+
+{% endwith %}
+
+
+<style>
+    .mini-card { background: white; border-radius: 20px; border: 1px solid #eef2f6; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: 0.3s; padding: 1.5rem; }
+    .x-small { font-size: 11px; }
+    .fw-black { font-weight: 800; }
+    .bg-rose-50 { background-color: #fff1f2 !important; }
+    .text-rose-600 { color: #e11d48 !important; }
+    .text-rose-700 { color: #be123c !important; }
+    .bg-emerald-50 { background-color: #ecfdf5 !important; }
+    .text-emerald-700 { color: #047857 !important; }
+    .text-emerald-600 { color: #059669 !important; }
+    .bg-amber-50 { background-color: #fffbeb !important; }
+    .text-amber-600 { color: #d97706 !important; }
+    .text-amber-700 { color: #b45309 !important; }
+    .bg-slate-50 { background-color: #f8fafc !important; }
+    .bg-slate-900 { background-color: #0f172a !important; }
+    .text-indigo-600 { color: #4f46e5 !important; }
+    .text-indigo-400 { color: #818cf8 !important; }
+    .border-rose-100 { border-color: #ffe4e6 !important; }
+    .border-amber-100 { border-color: #fde68a !important; }
+    .border-emerald-100 { border-color: #d1fae5 !important; }
+</style>
+
+<script>
+// Animation de la barre de progression au chargement
+document.addEventListener('DOMContentLoaded', function() {
+    const fill = document.getElementById('progressFill');
+    if (fill) {
+        const target = {{ rapport.taux_global }};
+        let current = 0;
+        const step = () => {
+            if (current < target) {
+                current = Math.min(current + 1.5, target);
+                fill.style.width = current + '%';
+                requestAnimationFrame(step);
+            }
+        };
+        setTimeout(() => requestAnimationFrame(step), 300);
+    }
+});
+</script>
+{% endblock %}

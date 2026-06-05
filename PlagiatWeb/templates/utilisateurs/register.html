@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Inscription - IBAM Plagiat{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center min-vh-75 align-items-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="glass-card p-4 p-md-5 shadow-2xl border-white/40 my-5">
+            <div class="text-center mb-5">
+                <div class="mb-4">
+                    <img src="{% static 'images/logo_ibam.png' %}" alt="Logo IBAM" height="80" class="img-fluid">
+                </div>
+                <h3 class="fw-bold text-slate-900">Créer un compte</h3>
+                <p class="text-slate-500 small">Rejoignez la plateforme d'intégrité de l'IBAM</p>
+            </div>
+            
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} border-0 rounded-4 small py-2 px-3 mb-4">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label small fw-bold text-slate-600">Prénom</label>
+                        <input type="text" class="form-control border-slate-200 bg-slate-50/50 py-2 px-3 rounded-3" name="prenom" placeholder="Ex: Jean" required>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label small fw-bold text-slate-600">Nom</label>
+                        <input type="text" class="form-control border-slate-200 bg-slate-50/50 py-2 px-3 rounded-3" name="nom" placeholder="Ex: Dupont" required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-slate-600">Adresse Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-slate-50 border-slate-200 text-slate-400"><i class="bi bi-envelope"></i></span>
+                        <input type="email" class="form-control border-slate-200 bg-slate-50/50 py-2" name="email" placeholder="nom@exemple.com" required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-slate-600">Votre Rôle</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-slate-50 border-slate-200 text-slate-400"><i class="bi bi-person-badge"></i></span>
+                        <select class="form-select border-slate-200 bg-slate-50/50 py-2" name="role">
+                            <option value="ETUDIANT">Étudiant</option>
+                            <option value="CORDONATEUR">Coordonnateur</option>
+                            <option value="DA">Directeur Académique</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-slate-600">Mot de passe</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-slate-50 border-slate-200 text-slate-400"><i class="bi bi-key"></i></span>
+                        <input type="password" class="form-control border-slate-200 bg-slate-50/50 py-2" name="password" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-text small" style="font-size: 11px;">Min 8 caractères recommandé.</div>
+                </div>
+
+                <button type="submit" class="btn btn-indigo w-100 py-3 shadow-indigo mb-4 mt-2">
+                    Créer mon compte <i class="bi bi-arrow-right-short ms-2 fs-5"></i>
+                </button>
+
+                <div class="text-center">
+                    <p class="text-slate-500 small mb-0">Déjà inscrit ? 
+                        <a href="{% url 'login' %}" class="text-indigo-600 fw-bold text-decoration-none">Se connecter</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+        <div class="text-center mb-5">
+            <a href="/" class="text-slate-400 small text-decoration-none hover-text-indigo transition">
+                <i class="bi bi-arrow-left me-1"></i> Retour à l'accueil
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

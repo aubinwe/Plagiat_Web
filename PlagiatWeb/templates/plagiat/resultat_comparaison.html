@@ -1,0 +1,293 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block sidebar_menu %}
+<div class="nav flex-column nav-pills">
+    <a href="{% url 'cordo_dashboard' %}" class="nav-link text-start mb-2">
+        <i class="bi bi-arrow-left me-2"></i> Retour au Dashboard
+    </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<!-- En-tête -->
+<div class="mini-card p-0 overflow-hidden mb-4">
+    <div style="background: linear-gradient(135deg, #1e1b4b, #312e81); padding: 2rem;">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="text-white">
+                <span class="badge bg-white bg-opacity-10 rounded-pill x-small mb-2">COMPARAISON CROISÉE 1-TO-1</span>
+                <h4 class="fw-black mb-1">Rapport de Proximité Sémantique</h4>
+                <p class="opacity-50 small mb-0">Analyse SBERT + TF-IDF entre deux documents sélectionnés</p>
+            </div>
+            <div class="text-center text-white">
+                <div class="display-2 fw-black {% if score > 20 %}text-rose-400{% else %}text-emerald-400{% endif %}" style="line-height:1;">
+                    {{ score }}%
+                </div>
+                <small class="opacity-50 x-small">Similarité Globale</small>
+            </div>
+        </div>
+    </div>
+    <!-- Barre de progression animée -->
+    <div class="progress" style="height: 8px; border-radius: 0;">
+        <div id="progressFill"
+             class="progress-bar progress-bar-striped progress-bar-animated {% if score > 20 %}bg-danger{% else %}bg-success{% endif %}"
+             style="width: 0%;"></div>
+    </div>
+</div>
+
+<!-- Comparatif des deux documents -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="mini-card h-100 border-start border-4 border-indigo-500">
+            <span class="badge bg-indigo-50 text-indigo-700 rounded-pill x-small mb-2">DOCUMENT A — CIBLE</span>
+            <h5 class="fw-bold text-slate-800 mb-1 mt-1">{{ doc1.titre }}</h5>
+            <p class="x-small text-slate-400 mb-3">
+                <i class="bi bi-person-fill me-1"></i>{{ doc1.auteur.get_full_name }}&nbsp;&nbsp;
+                <i class="bi bi-tag-fill me-1"></i>{{ doc1.code_doc }}
+            </p>
+            <div class="progress" style="height: 6px; border-radius: 10px;">
+                <div class="progress-bar bg-indigo-500" style="width: 100%; border-radius: 10px;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="mini-card h-100 border-start border-4 {% if score > 20 %}border-rose-500{% else %}border-emerald-500{% endif %}">
+            <span class="badge {% if score > 20 %}bg-rose-50 text-rose-700{% else %}bg-emerald-50 text-emerald-700{% endif %} rounded-pill x-small mb-2">DOCUMENT B — SOURCE</span>
+            <h5 class="fw-bold text-slate-800 mb-1 mt-1">{{ doc2.titre }}</h5>
+            <p class="x-small text-slate-400 mb-3">
+                <i class="bi bi-person-fill me-1"></i>{{ doc2.auteur.get_full_name }}&nbsp;&nbsp;
+                <i class="bi bi-tag-fill me-1"></i>{{ doc2.code_doc }}
+            </p>
+            <div class="progress" style="height: 6px; border-radius: 10px;">
+                <div class="progress-bar {% if score > 20 %}bg-danger{% else %}bg-success{% endif %}" 
+                     style="width: {{ score }}%; border-radius: 10px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Métriques et Verdict -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="mini-card h-100">
+            <h6 class="fw-bold mb-4 text-slate-700"><i class="bi bi-speedometer2 me-2 text-indigo-600"></i>Métriques</h6>
+            
+            <div class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="x-small fw-bold text-slate-500">SIMILARITÉ GLOBALE</span>
+                    <span class="fw-black {% if score > 20 %}text-danger{% else %}text-success{% endif %}">{{ score }}%</span>
+                </div>
+                <div class="progress" style="height: 10px; border-radius: 10px;">
+                    <div class="progress-bar {% if score > 20 %}bg-danger{% else %}bg-success{% endif %}" style="width: {{ score }}%; border-radius: 10px;"></div>
+                </div>
+            </div>
+
+            {% if res.resume_global %}
+            <div class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="x-small fw-bold text-slate-500">DENSITÉ DE FRAUDE</span>
+                    <span class="fw-bold text-amber-600">{{ res.resume_global.fraud_density }}%</span>
+                </div>
+                <div class="progress" style="height: 6px; border-radius: 10px;">
+                    <div class="progress-bar bg-warning" style="width: {{ res.resume_global.fraud_density }}%; border-radius: 10px;"></div>
+                </div>
+            </div>
+
+            <div class="row g-2 text-center mt-2">
+                <div class="col-6">
+                    <div class="p-2 rounded-3 bg-slate-50">
+                        <div class="fw-black text-slate-800">{{ res.resume_global.segments_analyses }}</div>
+                        <div class="x-small text-slate-500">Segments analysés</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 rounded-3" style="background: #fff1f2;">
+                        <div class="fw-black text-rose-600">{{ res.resume_global.segments_suspects }}</div>
+                        <div class="x-small text-slate-500">Segments suspects</div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="mini-card h-100">
+            <h6 class="fw-bold mb-4 text-slate-700"><i class="bi bi-cpu-fill me-2 text-indigo-600"></i>Verdict IA</h6>
+            
+            {% if res.resume_global %}
+            <div class="p-3 rounded-4 mb-3
+                {% if score > 50 %}bg-rose-50 border border-rose-100
+                {% elif score > 20 %}bg-amber-50 border border-amber-100
+                {% else %}bg-emerald-50 border border-emerald-100{% endif %}">
+                <div class="fw-black fs-6
+                    {% if score > 50 %}text-rose-700{% elif score > 20 %}text-amber-700{% else %}text-emerald-700{% endif %}">
+                    RISQUE {{ res.resume_global.niveau_risque }}
+                </div>
+                <p class="small mb-0 mt-1
+                    {% if score > 50 %}text-rose-600{% elif score > 20 %}text-amber-600{% else %}text-emerald-600{% endif %}">
+                    {% if score > 50 %}
+                        Plagiat probable entre ces deux documents. Les textes présentent des similitudes massives.
+                    {% elif score > 20 %}
+                        Des passages très similaires ont été détectés. À examiner attentivement.
+                    {% else %}
+                        Les deux documents sont suffisamment distincts. Aucun plagiat croisé significatif.
+                    {% endif %}
+                </p>
+            </div>
+            {% endif %}
+
+            {% if res.diagnostic %}
+            <div class="list-group list-group-flush">
+                <div class="list-group-item px-0 d-flex justify-content-between align-items-center border-0 py-2">
+                    <span class="x-small fw-bold text-slate-600">Copie Directe Détectée</span>
+                    {% if res.diagnostic.copie_directe %}
+                        <span class="badge bg-danger rounded-pill">OUI</span>
+                    {% else %}
+                        <span class="badge bg-success rounded-pill">Non</span>
+                    {% endif %}
+                </div>
+                <div class="list-group-item px-0 d-flex justify-content-between align-items-center border-0 py-2">
+                    <span class="x-small fw-bold text-slate-600">Paraphrase Détectée</span>
+                    {% if res.diagnostic.paraphrase_detectee %}
+                        <span class="badge bg-warning text-dark rounded-pill">OUI</span>
+                    {% else %}
+                        <span class="badge bg-success rounded-pill">Non</span>
+                    {% endif %}
+                </div>
+                <div class="list-group-item px-0 d-flex justify-content-between align-items-center border-0 py-2">
+                    <span class="x-small fw-bold text-slate-600">Score TF-IDF</span>
+                    <span class="badge bg-slate-100 text-slate-700 rounded-pill">{{ res.tfidf_insight|default:"0" }}%</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="mini-card h-100">
+            <h6 class="fw-bold mb-3 text-slate-700"><i class="bi bi-arrow-left-right me-2 text-indigo-600"></i>Actions Disponibles</h6>
+            <p class="x-small text-slate-500 mb-4">
+                Si un plagiat croisé est confirmé, vous pouvez agir directement sur les dossiers concernés.
+            </p>
+            <div class="d-grid gap-2">
+                {% if score > 20 %}
+                <a href="{% url 'rejeter_document_cordo' doc1.id %}" class="btn btn-danger rounded-pill fw-bold py-2">
+                    <i class="bi bi-x-circle-fill me-2"></i>Rejeter Doc A ({{ doc1.auteur.last_name }})
+                </a>
+                <a href="{% url 'rejeter_document_cordo' doc2.id %}" class="btn btn-outline-danger rounded-pill fw-bold py-2">
+                    <i class="bi bi-x-circle me-2"></i>Rejeter Doc B ({{ doc2.auteur.last_name }})
+                </a>
+                {% else %}
+                <a href="{% url 'imputer_da' doc1.id %}" class="btn btn-success rounded-pill fw-bold py-2">
+                    <i class="bi bi-send-check me-2"></i>Valider Doc A → DA
+                </a>
+                {% endif %}
+                <a href="{% url 'cordo_dashboard' %}" class="btn btn-light rounded-pill fw-bold py-2 text-slate-500">
+                    <i class="bi bi-arrow-left me-2"></i>Retour au Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analyse Segment par Segment -->
+{% if details %}
+<div class="mini-card p-0 overflow-hidden">
+    <div class="p-4 d-flex justify-content-between align-items-center" style="background: #1e1b4b;">
+        <div>
+            <h6 class="fw-bold mb-0 text-white"><i class="bi bi-list-check me-2 text-indigo-300"></i>Passages Similaires Détectés</h6>
+            <small class="opacity-50 text-white x-small">Résultats détaillés du moteur TF-IDF + SBERT</small>
+        </div>
+        <span class="badge bg-white bg-opacity-10 text-white rounded-pill">{{ details|length }} passages</span>
+    </div>
+    <div style="max-height: 500px; overflow-y: auto;">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-slate-50 x-small fw-bold text-slate-500 position-sticky" style="top:0;">
+                <tr>
+                    <th class="ps-4 py-3">EXTRAIT (DOC A)</th>
+                    <th class="py-3">SOURCE (DOC B)</th>
+                    <th class="py-3 text-center">SCORE</th>
+                    <th class="py-3">TYPE</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for seg in details %}
+                <tr>
+                    <td class="ps-4 py-3" style="max-width: 280px;">
+                        <p class="x-small mb-0 text-slate-700 fst-italic">"{{ seg.extrait|truncatechars:130 }}"</p>
+                    </td>
+                    <td class="py-3">
+                        <span class="x-small fw-bold text-slate-600">{{ seg.source|truncatechars:40 }}</span>
+                    </td>
+                    <td class="py-3 text-center">
+                        <span class="badge rounded-pill fw-bold
+                            {% if seg.score > 70 %}bg-danger
+                            {% elif seg.score > 50 %}bg-warning text-dark
+                            {% else %}bg-secondary{% endif %}">
+                            {{ seg.score }}%
+                        </span>
+                    </td>
+                    <td class="py-3">
+                        <span class="x-small fw-bold {% if seg.score > 70 %}text-rose-600{% elif seg.score > 50 %}text-amber-600{% else %}text-slate-500{% endif %}">
+                            {{ seg.type }}
+                        </span>
+                        <p class="x-small text-slate-400 mb-0 mt-1">{{ seg.justification }}</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<style>
+    .mini-card { background: white; border-radius: 20px; border: 1px solid #eef2f6; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: 0.3s; padding: 1.5rem; }
+    .x-small { font-size: 11px; }
+    .fw-black { font-weight: 800; }
+    .border-indigo-500 { border-color: #6366f1 !important; }
+    .border-rose-500 { border-color: #f43f5e !important; }
+    .border-emerald-500 { border-color: #10b981 !important; }
+    .text-rose-400 { color: #fb7185 !important; }
+    .text-emerald-400 { color: #34d399 !important; }
+    .text-rose-600 { color: #e11d48 !important; }
+    .text-rose-700 { color: #be123c !important; }
+    .text-amber-600 { color: #d97706 !important; }
+    .text-amber-700 { color: #b45309 !important; }
+    .text-emerald-600 { color: #059669 !important; }
+    .text-emerald-700 { color: #047857 !important; }
+    .bg-rose-50 { background-color: #fff1f2 !important; }
+    .bg-indigo-50 { background-color: #eef2ff !important; }
+    .text-indigo-700 { color: #4338ca !important; }
+    .bg-amber-50 { background-color: #fffbeb !important; }
+    .bg-emerald-50 { background-color: #ecfdf5 !important; }
+    .bg-slate-50 { background-color: #f8fafc !important; }
+    .text-indigo-600 { color: #4f46e5 !important; }
+    .text-indigo-300 { color: #a5b4fc !important; }
+    .border-rose-100 { border-color: #ffe4e6 !important; }
+    .border-amber-100 { border-color: #fde68a !important; }
+    .border-emerald-100 { border-color: #d1fae5 !important; }
+    .bg-indigo-500 { background-color: #6366f1 !important; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const fill = document.getElementById('progressFill');
+    if (fill) {
+        const target = {{ score }};
+        let current = 0;
+        const step = () => {
+            if (current < target) {
+                current = Math.min(current + 1.5, target);
+                fill.style.width = current + '%';
+                requestAnimationFrame(step);
+            }
+        };
+        setTimeout(() => requestAnimationFrame(step), 400);
+    }
+});
+</script>
+
+{% endblock %}

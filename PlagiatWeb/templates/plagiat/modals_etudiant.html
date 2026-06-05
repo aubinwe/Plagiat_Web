@@ -1,0 +1,135 @@
+<!-- Modale Nouveau Thème -->
+<div class="modal fade" id="modalTheme" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-2xl rounded-5">
+            <div class="modal-header border-0 bg-slate-50 p-4">
+                <h5 class="modal-title fw-black text-slate-900"><i class="bi bi-pencil-square text-indigo-600 me-2"></i>Soumettre un Nouveau Thème</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-slate-500 text-uppercase">Titre du Thème</label>
+                        {{ theme_form.titre }}
+                        <small class="text-slate-400 mt-2 d-block">Il doit être validé par votre coordonnateur avant d'y lier des rapports.</small>
+                    </div>
+                    <button type="submit" name="btn_theme" class="btn btn-premium w-100 py-3 rounded-pill fw-bold">Enregistrer le Thème</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modale Soumission Document -->
+<div class="modal fade" id="modalDocument" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-2xl rounded-5">
+            <div class="modal-header border-0 bg-slate-50 p-4">
+                <h5 class="modal-title fw-black text-slate-900"><i class="bi bi-cloud-arrow-up text-indigo-600 me-2"></i>Soumettre un Rapport d'Analyse</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3 custom-form">
+                        {{ doc_form.as_p }}
+                    </div>
+                    <div class="alert alert-indigo small mb-4">
+                        <i class="bi bi-info-circle-fill me-2"></i>Format acceptés : .pdf, .docx. Taille max : 5Mo.
+                    </div>
+                    <button type="submit" name="btn_document" class="btn btn-premium w-100 py-3 rounded-pill fw-bold">Démarrer le Scan IA</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modales de Résultats IA -->
+{% for trt in traitements %}
+{% if trt.resultat %}
+<div class="modal fade" id="modalRes{{ trt.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-2xl rounded-5 overflow-hidden">
+            <div class="modal-header border-0 bg-slate-900 text-white p-4">
+                <h5 class="modal-title fw-black"><i class="bi bi-shield-check text-indigo-400 me-2"></i>Résultat du Diagnostic</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-5 text-center">
+                <div class="mb-4">
+                    <div class="display-3 fw-black {% if trt.rapport.taux_global > 20 %}text-rose-600{% else %}text-emerald-600{% endif %} mb-0">
+                        {{ trt.rapport.taux_global|floatformat:1 }}%
+                    </div>
+                    <span class="text-slate-400 x-small fw-bold text-uppercase">Taux de Similarité Global</span>
+                </div>
+
+                <div class="progress mb-4" style="height: 12px; border-radius: 20px; background: #f1f5f9;">
+                    <div class="progress-bar {% if trt.rapport.taux_global > 20 %}bg-rose-500{% else %}bg-emerald-500{% endif %} progress-bar-striped progress-bar-animated" 
+                         style="width:{{ trt.rapport.taux_global }}%; border-radius: 20px;"></div>
+                </div>
+                
+                <h5 class="text-slate-800 fw-bold mb-3">Verdict IA : {{ trt.rapport.details_json.resume_global.niveau_risque }}</h5>
+                
+                <p class="text-slate-500 small mb-5 px-3">
+                    L'analyse approfondie a identifié des segments correspondant à des sources externes. 
+                    Un score de <strong>{{ trt.rapport.taux_global|floatformat:1 }}%</strong> a été calculé sur l'ensemble du document.
+                </p>
+
+                <div class="d-grid gap-3">
+                    <a href="{% url 'consulter_rapport' trt.rapport.id %}" class="btn btn-indigo py-3 rounded-pill fw-bold">
+                        <i class="bi bi-file-earmark-text me-2"></i> Consulter le Rapport Détaillé
+                    </a>
+                    <button type="button" class="btn btn-slate-soft py-3 rounded-pill fw-bold" data-bs-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+
+<!-- Modale Auto-test (Pré-test) -->
+<div class="modal fade" id="modalTest" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-2xl rounded-5">
+            <div class="modal-header border-0 bg-slate-50 p-4">
+                <h5 class="modal-title fw-black text-slate-900"><i class="bi bi-lightning-fill text-amber-500 me-2"></i>Nouveau Pré-test IA</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <i class="bi bi-shield-lock display-4 text-slate-200 mb-3 d-block"></i>
+                        <p class="text-slate-500 small mb-4">Ce scan est <strong>privé</strong>. Aucun rapport ne sera transmis au coordonnateur. Utilisez-le pour vérifier votre taux de similarité avant le dépôt final.</p>
+                        <input type="file" name="fichier" class="form-control rounded-4" accept=".pdf,.doc,.docx" required>
+                    </div>
+                    <button type="submit" name="btn_test" class="btn btn-indigo w-100 py-3 rounded-pill fw-bold">Démarrer le Scan Privé</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for doc in documents %}
+<div class="modal fade" id="modalJustify{{ doc.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-2xl rounded-5">
+            <div class="modal-header border-0 bg-slate-50 p-4">
+                <h5 class="modal-title fw-black text-slate-900"><i class="bi bi-chat-left-text text-indigo-600 me-2"></i>Justification des Similarités</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form method="post" action="{% url 'enregistrer_justification' doc.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="document_id" value="{{ doc.id }}">
+                    <div class="mb-4">
+                        <textarea name="justification" class="form-control rounded-4 border-slate-200" rows="6" placeholder="Expliquez ici pourquoi ces similarités existent (Ex: Citations d'auteurs célèbres, formules mathématiques standards, etc.)">{{ doc.justification }}</textarea>
+                    </div>
+                    <button type="submit" name="btn_justification" class="btn btn-premium w-100 py-3 rounded-pill fw-bold">Enregistrer ma Justification</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}

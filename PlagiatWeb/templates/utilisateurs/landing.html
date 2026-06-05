@@ -1,0 +1,455 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IBAM Sidaa | Certification d'Originalité</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #ffffff;
+            color: var(--slate-800);
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        .navbar-light-premium {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .btn-brand {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+            border-radius: 50px;
+            padding: 10px 28px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-brand:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+            color: white;
+        }
+
+        .btn-outline-brand {
+            border: 2px solid var(--slate-200);
+            color: var(--slate-800);
+            font-weight: 600;
+            border-radius: 50px;
+            padding: 8px 26px;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+
+        .btn-outline-brand:hover {
+            border-color: var(--slate-800);
+            background: var(--slate-50);
+            color: var(--slate-900);
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            padding: 10rem 0 6rem 0;
+            background: radial-gradient(100% 100% at 50% 0%, #f0f7ff 0%, #ffffff 100%);
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            left: -10%;
+            width: 50%;
+            height: 70%;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, transparent 60%);
+            z-index: 0;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -10%;
+            right: -10%;
+            width: 40%;
+            height: 60%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.05) 0%, transparent 60%);
+            z-index: 0;
+        }
+
+        .hero-title {
+            font-weight: 800;
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            color: var(--slate-900);
+            position: relative;
+            z-index: 1;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--slate-500);
+            line-height: 1.6;
+            margin-bottom: 2.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .trust-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 16px;
+            background: white;
+            border: 1px solid var(--slate-200);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--slate-800);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .pulse-indicator {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            margin-right: 10px;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+            animation: pulse-green 2s infinite;
+        }
+
+        @keyframes pulse-green {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* Abstract UI Dashboard Preview */
+        .dash-preview {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(0,0,0,0.05);
+            padding: 10px;
+            position: relative;
+            z-index: 2;
+            transform: perspective(1000px) rotateX(2deg) rotateY(-5deg);
+            transition: transform 0.5s ease;
+        }
+
+        .dash-preview:hover {
+            transform: perspective(1000px) rotateX(0) rotateY(0);
+        }
+
+        /* Features Section */
+        .feature-card {
+            background: white;
+            border: 1px solid var(--slate-200);
+            border-radius: 16px;
+            padding: 2.5rem;
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.05);
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            background: #eff6ff;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Steps Section */
+        .step-number {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--slate-100);
+            line-height: 1;
+            margin-bottom: -1rem;
+            position: relative;
+            z-index: 0;
+        }
+        .step-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--slate-50);
+            border-top: 1px solid var(--slate-200);
+            padding: 4rem 0 2rem 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-light-premium fixed-top py-3">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-3" href="#">
+                <img src="{% static 'images/logo_ibam.png' %}" alt="IBAM" height="42">
+                <span class="fw-bold fs-4 text-slate-900" style="letter-spacing: -0.5px;">IBAM <span class="text-primary">Integrity</span></span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 fw-medium text-slate-500">
+                    <li class="nav-item"><a class="nav-link px-3" href="#fonctionnalites">Avantages</a></li>
+                    <li class="nav-item"><a class="nav-link px-3" href="#processus">Certification</a></li>
+                </ul>
+                <div class="d-flex gap-3 align-items-center">
+                    {% if user.is_authenticated %}
+                        <a href="{% if user.role == 'ETUDIANT' %}{% url 'etudiant_dashboard' %}{% elif user.role == 'CORDONATEUR' %}{% url 'cordo_dashboard' %}{% else %}{% url 'da_dashboard' %}{% endif %}" class="btn btn-brand">Retourner à ma Session</a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline-brand">Connexion</a>
+                        <a href="{% url 'register' %}" class="btn btn-brand">Commencer</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero d-flex align-items-center">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6 text-center text-lg-start" data-aos="fade-right">
+                    <div class="trust-badge">
+                        <span class="pulse-indicator"></span> Moteur SBERT actif et calibré
+                    </div>
+                    
+                    <h1 class="hero-title mb-4">
+                        Garantissez 
+                        <span class="gradient-text">Immédiatement</span> <br>
+                        l'originalité académique.
+                    </h1>
+                    
+                    <p class="hero-subtitle pe-lg-4">
+                        La plateforme officielle de l'Institut Burkinabè des Arts et Métiers dédiée à l'analyse sémantique, la prévention du plagiat et la certification électronique des rapports de stage.
+                    </p>
+                    
+                    <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start">
+                        {% if user.is_authenticated %}
+                            <a href="{% if user.role == 'ETUDIANT' %}{% url 'etudiant_dashboard' %}{% elif user.role == 'CORDONATEUR' %}{% url 'cordo_dashboard' %}{% else %}{% url 'da_dashboard' %}{% endif %}" class="btn btn-brand btn-lg d-inline-flex align-items-center justify-content-center">
+                                Tableau de bord <i class="bi bi-arrow-right ms-2"></i>
+                            </a>
+                        {% else %}
+                            <a href="{% url 'register' %}" class="btn btn-brand btn-lg d-inline-flex align-items-center justify-content-center">
+                                Créer un dossier <i class="bi bi-shield-check ms-2"></i>
+                            </a>
+                            <a href="#processus" class="btn btn-outline-brand btn-lg d-inline-flex align-items-center justify-content-center">
+                                Comment ça marche ?
+                            </a>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mt-5 d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start gap-4 text-slate-500">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-primary"></i> <small class="fw-medium">Analyses Illimitées</small>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-primary"></i> <small class="fw-medium">Ultra Rapide</small>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-primary"></i> <small class="fw-medium">100% Confidentiel</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6" data-aos="fade-left" data-aos-delay="200">
+                    <div class="dash-preview">
+                        <img src="{% static 'images/plagiarism_dashboard.png' %}" alt="Interface Analytique" class="img-fluid rounded-3" style="opacity: 0.95; filter: contrast(1.05);">
+                        
+                        <!-- Floating Verification Badge -->
+                        <div class="position-absolute bg-white rounded-3 p-3 d-flex align-items-center gap-3" style="bottom: -20px; left: -20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 1px solid rgba(0,0,0,0.05);">
+                            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 54px; height: 54px;">
+                                <i class="bi bi-patch-check-fill fs-3"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1 fw-bold fs-5 text-slate-900">Originalité 98.4%</h6>
+                                <small class="text-slate-500 d-block lh-1">Certifié conforme par le DA</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRUST LOGOS  -->
+    <div class="border-bottom border-top py-4 bg-slate-50">
+        <div class="container text-center">
+            <p class="text-uppercase text-slate-400 fw-bold mb-0" style="letter-spacing: 2px; font-size: 0.75rem;">Moteur de Traitement par Intelligence Artificielle Universitaire</p>
+        </div>
+    </div>
+
+    <!-- FEATURES -->
+    <section id="fonctionnalites" class="py-5 my-5">
+        <div class="container">
+            <div class="text-center mx-auto mb-5" style="max-width: 700px;">
+                <span class="text-primary fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.85rem;">Technologie Autonome Exclusive</span>
+                <h2 class="display-5 fw-bold text-slate-900 mt-2 mb-4">La précision au service de l'intégrité</h2>
+                <p class="text-slate-500 fs-5">Nous dotons le corps académique d'un outil d'investigation sémantique infaillible, au-delà de la simple comparaison par mot-clé.</p>
+            </div>
+            
+            <div class="row g-4 mt-2">
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="bi bi-translate"></i></div>
+                        <h4 class="fw-bold mb-3 text-slate-900">Reconnaissance de Paraphrase</h4>
+                        <p class="text-slate-500 mb-0 lh-lg">Le moteur neuronal SBERT comprend parfaitement le sens des phrases. Il détecte la reformulation d'idées, la substitution de synonymes, et la réorganisation textuelle.</p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="bi bi-shield-lock"></i></div>
+                        <h4 class="fw-bold mb-3 text-slate-900">Souveraineté et Sécurité</h4>
+                        <p class="text-slate-500 mb-0 lh-lg">Vos mémoires ne sont jamais exposés ou partagés. La comparaison s'effectue strictement et localement avec le corpus de référence validé par l'IBAM.</p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="bi bi-speedometer2"></i></div>
+                        <h4 class="fw-bold mb-3 text-slate-900">Pré-Filtrage Haute Vitesse</h4>
+                        <p class="text-slate-500 mb-0 lh-lg">Analysez des rapports de plusieurs centaines de pages en moins de 30 secondes, grâce à un algorithme hybride de présélection par pertinence vectorielle.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WORKFLOW -->
+    <section id="processus" class="py-5 bg-slate-50 border-top border-slate-200">
+        <div class="container py-5 my-4">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-5" data-aos="fade-right">
+                    <h2 class="display-5 fw-bold text-slate-900 mb-4">Le parcours vers la certification académique.</h2>
+                    <p class="text-slate-500 fs-5 mb-5 lh-lg">Le système de l'IBAM garantit une impartialité totale. L'intervention humaine est épaulée par une IA objective.</p>
+                    <a href="{% url 'register' %}" class="btn btn-brand fs-5 px-4 py-3 shadow-none">Démarrer la procédure <i class="bi bi-chevron-right ms-2"></i></a>
+                </div>
+                
+                <div class="col-lg-6 offset-lg-1">
+                    <div class="d-flex mb-5" data-aos="fade-up" data-aos-delay="100">
+                        <div class="pe-4"><div class="step-number">1</div></div>
+                        <div class="step-content pt-2">
+                            <h5 class="fw-bold fs-4 text-slate-900 mb-2">Soumission de l'Étudiant</h5>
+                            <p class="text-slate-500 mb-0 lh-lg">L'étudiant dépose son rapport de stage au format PDF ou Word. Le fichier est automatiquement chiffré, indexé et lié à son thème certifié.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex mb-5" data-aos="fade-up" data-aos-delay="200">
+                        <div class="pe-4"><div class="step-number">2</div></div>
+                        <div class="step-content pt-2">
+                            <h5 class="fw-bold fs-4 text-slate-900 mb-2">Audit par le Coordonnateur</h5>
+                            <p class="text-slate-500 mb-0 lh-lg">Le coordonnateur déclenche le scanner d'investigation IA. Il observe le résultat détaillé et impute la validation finale à la Direction ou ordonne une révision.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex" data-aos="fade-up" data-aos-delay="300">
+                        <div class="pe-4"><div class="step-number">3</div></div>
+                        <div class="step-content pt-2">
+                            <h5 class="fw-bold fs-4 text-slate-900 mb-2">Visa Électronique IBAM</h5>
+                            <p class="text-slate-500 mb-0 lh-lg">Sur validation finale par le Directeur Académique (DA), un Certificat de Conformité inaltérable est édité et transmis à l'étudiant via sa messagerie.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CALL TO ACTION -->
+    <section class="py-5" style="background-color: var(--slate-900);">
+        <div class="container text-center py-5">
+            <h2 class="text-white fw-bold mb-4">Prêt à préserver le prestige de votre institution ?</h2>
+            <p class="text-white-50 fs-5 mb-5 mx-auto" style="max-width: 600px;">La nouvelle référence en contrôle et validation de documents.</p>
+            <a href="{% url 'register' %}" class="btn btn-brand btn-lg fs-5 px-5 shadow-none pb-2 pt-2" style="background-color: white; color: var(--slate-900);">Adopter la Solution</a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row align-items-center mb-4">
+                <div class="col-md-6 mb-4 mb-md-0">
+                    <img src="{% static 'images/logo_ibam.png' %}" alt="IBAM" height="50" class="mb-3">
+                    <h5 class="fw-bold text-slate-900 mb-2">Institut Burkinabè des Arts et Métiers</h5>
+                    <p class="text-slate-500 w-75">La plateforme technologique d'audit certifiée conçue exclusivement pour l'excellence et l'intégrité universitaire.</p>
+                </div>
+                <div class="col-md-6 text-md-end text-slate-500">
+                    <p class="mb-1"><i class="bi bi-geo-alt me-2 text-primary"></i> Ouagadougou, Burkina Faso</p>
+                    <p class="mb-1"><i class="bi bi-envelope me-2 text-primary"></i> contact@ibam.bf</p>
+                </div>
+            </div>
+            
+            <div class="border-top border-slate-200 mt-4 pt-4 text-center d-flex justify-content-between text-slate-400 small flex-wrap gap-3">
+                <p class="mb-0">&copy; 2026 IBAM - Tous droits académiques réservés.</p>
+                <div class="d-flex gap-4">
+                    <a href="#" class="text-slate-400 text-decoration-none">Mentions Légales</a>
+                    <a href="#" class="text-slate-400 text-decoration-none">Confidentialité</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 50
+        });
+    </script>
+</body>
+</html>

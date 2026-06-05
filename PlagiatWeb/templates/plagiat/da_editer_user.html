@@ -1,0 +1,45 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Édition Utilisateur{% endblock %}
+{% block sidebar_menu %}
+<a href="{% url 'da_dashboard' %}"><i class="bi bi-arrow-left"></i> Retour Dashboard</a>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 mt-4">
+        <div class="card shadow-sm border-0 p-5 text-start">
+            <div class="text-center mb-4">
+                <div class="rounded-circle bg-dark text-white d-flex justify-content-center align-items-center mx-auto mb-3" style="width: 60px; height: 60px; font-size: 24px;">{{ user_target.first_name|first }}{{ user_target.last_name|first }}</div>
+                <h4 class="fw-bold mb-1">Profil de {{ user_target.first_name }}</h4>
+                <p class="text-muted">{{ user_target.matricule }}</p>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small fw-bold">Prénom</label>
+                        <input type="text" name="prenom" class="form-control" value="{{ user_target.first_name }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small fw-bold">Nom</label>
+                        <input type="text" name="nom" class="form-control" value="{{ user_target.last_name }}">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Email de contact</label>
+                    <input type="email" name="email" class="form-control" value="{{ user_target.email }}">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-bold">Rôle sur la plateforme</label>
+                    <select name="role" class="form-select">
+                        <option value="ETUDIANT" {% if user_target.role == 'ETUDIANT' %}selected{% endif %}>Étudiant</option>
+                        <option value="CORDONATEUR" {% if user_target.role == 'CORDONATEUR' %}selected{% endif %}>Coordonnateur</option>
+                        <option value="DA" {% if user_target.role == 'DA' %}selected{% endif %}>Directeur Académique</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 shadow-sm py-2">Enregistrer les Modifications</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

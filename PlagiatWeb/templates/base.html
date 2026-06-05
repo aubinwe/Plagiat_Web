@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}IBAM Plagiat | Detection Platform{% endblock %}</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Bootstrap & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --indigo-600: #4f46e5;
+            --indigo-700: #4338ca;
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-500: #64748b;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--slate-50);
+            color: var(--slate-800);
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            backdrop-filter: blur(15px);
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-bottom: 2px solid var(--slate-200);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-indigo {
+            background-color: var(--indigo-600);
+            color: white;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+            border: none;
+            padding: 10px 24px;
+        }
+
+        .btn-indigo:hover {
+            background-color: var(--indigo-700);
+            transform: translateY(-2px);
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+        }
+
+        .glass-card {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        .timeline-step {
+            position: relative;
+            padding-left: 45px;
+            margin-bottom: 30px;
+        }
+
+        .timeline-step::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: -30px;
+            width: 2px;
+            background: var(--slate-200);
+        }
+
+        .timeline-step:last-child::before {
+            display: none;
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 2px solid var(--slate-200);
+            z-index: 1;
+            transition: all 0.3s;
+        }
+
+        .timeline-step.active .timeline-icon {
+            border-color: var(--indigo-600);
+            background: var(--indigo-600);
+            color: white;
+        }
+
+        .timeline-step.completed .timeline-icon {
+            border-color: #10b981;
+            background: #10b981;
+            color: white;
+        }
+
+        .hero-gradient {
+            background: radial-gradient(circle at top right, rgba(79, 70, 229, 0.12), transparent),
+                radial-gradient(circle at bottom left, rgba(79, 70, 229, 0.08), transparent),
+                #f8fafc;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="hero-gradient">
+    <nav class="navbar navbar-expand-lg sticky-top py-2">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                {% load static %}
+                <img src="{% static 'images/logo_ibam.png' %}" alt="Logo IBAM" height="50" class="me-3">
+                <span class="fw-bold text-slate-900 tracking-tight fs-4">IBAM <span
+                        class="text-indigo-600 text-uppercase">Integrity</span></span>
+            </a>
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto gap-2 align-items-center">
+                    {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="btn btn-indigo"
+                            href="{% if user.is_student %}{% url 'etudiant_dashboard' %}{% elif user.is_cordo %}{% url 'cordo_dashboard' %}{% else %}{% url 'da_dashboard' %}{% endif %}">
+                            <i class="bi bi-grid-fill me-2"></i>Mon Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="text-slate-500 nav-link small" href="{% url 'logout' %}">Déconnexion</a>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link text-slate-600 fw-medium px-3" href="{% url 'login' %}">Connexion</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-indigo" href="{% url 'register' %}">Commencer</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="py-5">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="py-5 mt-5 border-top border-slate-200">
+        <div class="container text-center">
+            <p class="text-slate-400 small mb-0">© 2024 Institut Burkinabè des Arts et Métiers (IBAM). Excellence &
+                Intégrité Académique.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

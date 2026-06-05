@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+            @bottom-right {
+                content: "Page " counter(page) " sur " counter(pages);
+                font-size: 10px;
+                color: #64748b;
+            }
+        }
+        body { font-family: Helvetica, Arial, sans-serif; color: #1e293b; line-height: 1.5; }
+        .header { text-align: center; border-bottom: 2px solid #6366f1; padding-bottom: 20px; margin-bottom: 30px; }
+        .logo { font-size: 24px; font-weight: bold; color: #6366f1; }
+        .title { font-size: 20px; font-weight: bold; margin-top: 10px; text-transform: uppercase; }
+        
+        .section { margin-bottom: 25px; }
+        .section-title { font-size: 14px; font-weight: bold; color: #6366f1; border-left: 4px solid #6366f1; padding-left: 10px; margin-bottom: 10px; }
+        
+        .grid { display: table; width: 100%; border-collapse: collapse; }
+        .grid-row { display: table-row; }
+        .grid-cell { display: table-cell; padding: 10px; border: 1px solid #e2e8f0; vertical-align: top; }
+        
+        .score-box { background-color: #f8fafc; border-radius: 8px; padding: 20px; text-align: center; }
+        .score-value { font-size: 48px; font-weight: bold; }
+        .status-badge { display: inline-block; padding: 5px 15px; border-radius: 50px; font-weight: bold; color: white; margin-top: 5px; }
+        
+        .bg-red { background-color: #ef4444; }
+        .bg-orange { background-color: #f59e0b; }
+        .bg-green { background-color: #10b981; }
+        
+        .footer { position: fixed; bottom: 0; width: 100%; text-align: center; font-size: 10px; color: #64748b; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background-color: #f1f5f9; text-align: left; padding: 8px; font-size: 12px; }
+        td { border-bottom: 1px solid #e2e8f0; padding: 8px; font-size: 11px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">IBAM INTEGRITY PLATFORM</div>
+        <div class="title">Certificat Officiel d'Intégrité Académique</div>
+        <div style="font-size: 12px; color: #64748b;">Généré le {{ report.date_generation|date:"d/m/Y à H:i" }}</div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Informations sur le Document</div>
+        <div class="grid">
+            <div class="grid-row">
+                <div class="grid-cell" style="width: 30%;"><strong>Auteur</strong></div>
+                <div class="grid-cell">{{ document.auteur.get_full_name }} ({{ document.auteur.matricule }})</div>
+            </div>
+            <div class="grid-row">
+                <div class="grid-cell"><strong>Titre du Rapport</strong></div>
+                <div class="grid-cell">{{ document.titre }}</div>
+            </div>
+            <div class="grid-row">
+                <div class="grid-cell"><strong>ID Certificat</strong></div>
+                <div class="grid-cell">{{ report.code_rapport }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Résultats de l'Audit IA</div>
+        <div class="score-box">
+            <div class="score-value {% if report.taux_global > 20 %}text-red{% else %}text-green{% endif %}">
+                {{ report.taux_global }}%
+            </div>
+            <div>Indice de Similarité Global</div>
+            <div class="status-badge {% if report.taux_global > 20 %}bg-red{% else %}bg-green{% endif %}">
+                {{ details.resume_global.niveau_risque }}
+            </div>
+        </div>
+        
+        <div style="margin-top: 15px; font-size: 12px;">
+            <p><strong>Densité de fraude :</strong> {{ report.fraud_density }}% | 
+               <strong>Segments analysés :</strong> {{ details.resume_global.segments_analyses }} | 
+               <strong>Auto-plagiat :</strong> {{ report.auto_plagiarism_rate }}%</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Sources de Correspondance (Top 5)</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Source Documentaire</th>
+                    <th>Type de Similarité</th>
+                    <th>Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for seg in details.analyse_detaillee|slice:":5" %}
+                <tr>
+                    <td>{{ seg.source }}</td>
+                    <td>{{ seg.type }}</td>
+                    <td>{{ seg.score }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section" style="margin-top: 50px; text-align: right;">
+        <div style="border-top: 1px solid #1e293b; display: inline-block; width: 200px; text-align: center; padding-top: 10px;">
+            <strong>Le Directeur Académique</strong><br>
+            <span style="font-size: 10px; color: #64748b;">(Signature et Cachet)</span>
+        </div>
+    </div>
+
+    <div class="footer">
+        Document numérique certifié par IBAM Integrity - Le plagiat est une infraction académique grave.
+    </div>
+</body>
+</html>

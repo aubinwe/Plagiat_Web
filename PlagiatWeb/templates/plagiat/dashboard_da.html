@@ -1,0 +1,372 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block sidebar_menu %}
+<div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+    <button class="nav-link active text-start mb-2" id="v-pills-cert-tab" data-bs-toggle="pill" data-bs-target="#v-pills-cert" type="button" role="tab">
+        <i class="bi bi-shield-check-fill me-2"></i> Certifications
+        {% if traitements.count > 0 %}<span class="badge rounded-pill bg-danger ms-2">{{ traitements.count }}</span>{% endif %}
+    </button>
+    <button class="nav-link text-start mb-2" id="v-pills-corpus-tab" data-bs-toggle="pill" data-bs-target="#v-pills-corpus" type="button" role="tab">
+        <i class="bi bi-database-fill me-2"></i> Corpus Référence
+    </button>
+    <button class="nav-link text-start mb-2" id="v-pills-users-tab" data-bs-toggle="pill" data-bs-target="#v-pills-users" type="button" role="tab">
+        <i class="bi bi-people-fill me-2"></i> Utilisateurs
+    </button>
+    <button class="nav-link text-start mb-2" id="v-pills-just-tab" data-bs-toggle="pill" data-bs-target="#v-pills-just" type="button" role="tab">
+        <i class="bi bi-chat-text-fill me-2"></i> Justificatifs
+    </button>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="tab-content" id="v-pills-tabContent">
+    <!-- ONGLET 1: CERTIFICATIONS -->
+    <div class="tab-pane fade show active" id="v-pills-cert" role="tabpanel">
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="mini-card text-center">
+                    <span class="text-slate-400 x-small fw-bold text-uppercase d-block mb-1">À Valider</span>
+                    <h3 class="fw-black text-indigo-600 mb-0">{{ traitements.count }}</h3>
+                </div>
+            </div>
+            <div class="col-md-9">
+                <div class="mini-card bg-indigo-600 text-white d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="fw-bold mb-0">Espace Direction Académique</h6>
+                        <p class="x-small opacity-75 mb-0">Validation finale et certification d'intégrité.</p>
+                    </div>
+                    <i class="bi bi-patch-check fs-2 opacity-25"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="mini-card p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-slate-50 small fw-bold text-slate-500">
+                        <tr>
+                            <th class="border-0 x-small fw-bold text-slate-500">Document</th>
+                            <th class="border-0 x-small fw-bold text-slate-500">Date</th>
+                            <th class="border-0 x-small fw-bold text-slate-500">Score Global</th>
+                            <th class="border-0 x-small fw-bold text-slate-500 text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in traitements %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ t.analyse.document_cible.titre }}</div>
+                                <div class="x-small text-slate-400">ID: {{ t.code_rapport }}</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-pill x-small">
+                                    Terminé
+                                </span>
+                            </td>
+                            <td class="fw-bold {% if t.taux_global > 20 %}text-rose-600{% else %}text-emerald-600{% endif %}">
+                                {{ t.taux_global }}%
+                            </td>
+                            <td class="text-end">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-slate-soft rounded-pill px-3" data-bs-toggle="dropdown">
+                                        Actions <i class="bi bi-chevron-down ms-1 x-small"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm mini-card py-2">
+                                        <li><a class="dropdown-item x-small fw-bold" href="{% url 'consulter_rapport' t.id %}">
+                                            <i class="bi bi-eye me-2"></i> Voir Analyse
+                                        </a></li>
+                                        {% if t.pdf_report %}
+                                        <li><a class="dropdown-item x-small fw-bold text-rose-600" href="{{ t.pdf_report.url }}" target="_blank">
+                                            <i class="bi bi-file-earmark-pdf me-2"></i> Justificatif PDF
+                                        </a></li>
+                                        {% endif %}
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item x-small fw-bold text-indigo-600" href="{% url 'valider_rapport' t.analyse.document_cible.id %}">
+                                            <i class="bi bi-check-circle me-2"></i> Valider & Certifier
+                                        </a></li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ONGLET 2: CORPUS RÉFÉRENCE -->
+    <div class="tab-pane fade" id="v-pills-corpus" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-md-5">
+                <div class="mini-card h-100">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="p-2 rounded-3" style="background:#eef2ff;">
+                            <i class="bi bi-database-fill-add text-indigo-600 fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-0">Injection au Corpus IA</h6>
+                            <p class="x-small text-slate-400 mb-0">Enrichissez la base de comparaison</p>
+                        </div>
+                    </div>
+                    <p class="small text-slate-500 mb-4">Ajoutez des documents de référence (thèses, articles, mémoires) pour améliorer la précision de la détection algorithmique.</p>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="x-small fw-bold text-slate-500 text-uppercase mb-1 d-block">Titre du document</label>
+                            {{ doc_form.titre }}
+                        </div>
+                        {% if doc_form.theme %}
+                        <div class="mb-3">
+                            <label class="x-small fw-bold text-slate-500 text-uppercase mb-1 d-block">Thème (optionnel)</label>
+                            {{ doc_form.theme }}
+                        </div>
+                        {% endif %}
+                        <div class="mb-3">
+                            <label class="x-small fw-bold text-slate-500 text-uppercase mb-1 d-block">Fichier (PDF / DOCX)</label>
+                            <div class="border border-dashed rounded-4 p-3 text-center" style="border-color:#c7d2fe !important; cursor:pointer;" onclick="document.getElementById('id_fichier').click()">
+                                <i class="bi bi-cloud-arrow-up-fill text-indigo-400 fs-3 d-block mb-1"></i>
+                                <span class="x-small text-slate-400 d-block" id="fileName">Cliquez pour sélectionner un fichier</span>
+                                <div class="d-none">
+                                    {{ doc_form.fichier }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="is_reference" id="isRef" checked>
+                            <label class="form-check-label x-small text-slate-600" for="isRef">
+                                Marquer comme document de référence (corpus)
+                            </label>
+                        </div>
+                        <button type="submit" name="btn_upload_existant" class="btn btn-indigo w-100 rounded-pill fw-bold py-2">
+                            <i class="bi bi-database-fill-add me-2"></i>Injecter au Corpus IA
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="mini-card p-0 overflow-hidden h-100">
+                    <div class="p-4 border-bottom bg-slate-50 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="fw-bold mb-0">Directoire du Corpus de Référence</h6>
+                            <p class="x-small text-slate-400 mb-0">Documents actifs dans la base de comparaison</p>
+                        </div>
+                        <span class="badge bg-emerald-50 text-emerald-700 rounded-pill border border-emerald-100 x-small">Base Active</span>
+                    </div>
+                    <div class="p-0 table-responsive" style="max-height: 420px; overflow-y:auto;">
+                        <table class="table table-sm table-hover align-middle x-small mb-0">
+                            <thead class="bg-slate-50 position-sticky" style="top:0;">
+                                <tr>
+                                    <th class="ps-4 py-3 fw-bold text-slate-500">DOCUMENT</th>
+                                    <th class="py-3 fw-bold text-slate-500">CODE</th>
+                                    <th class="py-3 fw-bold text-slate-500">DATE</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doc in documents %}
+                                {% if doc.is_reference %}
+                                <tr>
+                                    <td class="ps-4 py-2">
+                                        <i class="bi bi-file-earmark-check text-emerald-600 me-2"></i>
+                                        <span class="fw-bold text-slate-700">{{ doc.titre|truncatechars:45 }}</span>
+                                    </td>
+                                    <td class="py-2"><span class="badge bg-slate-100 text-slate-500 rounded-pill">#{{ doc.code_doc }}</span></td>
+                                    <td class="py-2 text-slate-400">{{ doc.date_chargement|date:"d/m/Y" }}</td>
+                                </tr>
+                                {% endif %}
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center py-5">
+                                        <i class="bi bi-database-x display-4 text-slate-200 d-block mb-2"></i>
+                                        <span class="x-small text-slate-400">Aucun document de référence injecté</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ONGLET 3: UTILISATEURS -->
+    <div class="tab-pane fade" id="v-pills-users" role="tabpanel">
+        <div class="mini-card p-0 overflow-hidden">
+            <div class="p-3 border-bottom bg-slate-50 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold small">Gestion des Accès</h6>
+                <button class="btn btn-indigo btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#userModal"><i class="bi bi-person-plus"></i></button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-slate-50 x-small fw-bold text-slate-500">
+                        <tr>
+                            <th class="ps-4">NOM & EMAIL</th>
+                            <th>RÔLE</th>
+                            <th class="text-end pe-4">ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in utilisateurs %}
+                        <tr>
+                            <td class="ps-4 py-2">
+                                <div class="d-flex align-items-center">
+                                    <img src="https://ui-avatars.com/api/?name={{ u.first_name }}+{{ u.last_name }}&background=6366f1&size=30&color=fff&rounded=true" class="me-2 rounded-circle border">
+                                    <div>
+                                        <div class="fw-bold text-slate-800 small">{{ u.first_name }} {{ u.last_name }}</div>
+                                        <div class="x-small text-slate-400">{{ u.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-indigo-50 text-indigo-700 x-small">{{ u.role }}</span></td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'da_editer_user' u.id %}" class="btn btn-white border"><i class="bi bi-pencil"></i></a>
+                                    <a href="{% url 'da_supprimer_user' u.id %}" class="btn btn-white border text-danger"><i class="bi bi-trash"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ONGLET 4: JUSTIFICATIFS DU COORDONNATEUR -->
+    <div class="tab-pane fade" id="v-pills-just" role="tabpanel">
+        <div class="mini-card p-0 overflow-hidden">
+            <div class="p-4 border-bottom d-flex align-items-center justify-content-between"
+                 style="background: linear-gradient(135deg, #eef2ff, #f8fafc);">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-send-fill text-indigo-600 me-2"></i>Justificatifs envoyés par le Coordonnateur</h6>
+                    <p class="x-small text-slate-500 mb-0">Dossiers transmis pour votre validation finale</p>
+                </div>
+                <span class="badge bg-indigo-100 text-indigo-700 rounded-pill">{{ traitements.count }} dossiers</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-slate-50 x-small fw-bold text-slate-500">
+                        <tr>
+                            <th class="ps-4 py-3">DOCUMENT / ÉTUDIANT</th>
+                            <th class="py-3">CODE RAPPORT</th>
+                            <th class="py-3 text-center">TAUX</th>
+                            <th class="py-3 text-end pe-4">ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in traitements %}
+                        <tr>
+                            <td class="ps-4 py-3">
+                                <div class="fw-bold text-slate-800 small">{{ t.analyse.document_cible.titre|truncatechars:40 }}</div>
+                                <div class="x-small text-slate-400">{{ t.analyse.document_cible.auteur.get_full_name }}</div>
+                            </td>
+                            <td class="py-3">
+                                <span class="badge bg-slate-100 text-slate-600 rounded-pill x-small">{{ t.code_rapport }}</span>
+                            </td>
+                            <td class="py-3 text-center fw-black {% if t.taux_global > 20 %}text-danger{% else %}text-success{% endif %}">
+                                {{ t.taux_global }}%
+                            </td>
+                            <td class="py-3 text-end pe-4">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <a href="{% url 'consulter_rapport' t.id %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                        <i class="bi bi-eye me-1"></i>Voir Analyse
+                                    </a>
+                                    {% if t.pdf_report %}
+                                    <a href="{{ t.pdf_report.url }}" target="_blank" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                        <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+                                    </a>
+                                    {% endif %}
+                                    <a href="{% url 'valider_rapport' t.analyse.document_cible.id %}"
+                                       class="btn btn-sm btn-success rounded-pill px-3 fw-bold"
+                                       onclick="return confirm('Confirmer la validation et émission du certificat ?');">
+                                        <i class="bi bi-check-circle me-1"></i>Valider
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5">
+                                <i class="bi bi-inbox display-4 d-block text-slate-200 mb-3"></i>
+                                <p class="text-slate-400 mb-0">Aucun justificatif reçu du Coordonnateur pour le moment.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Création Utilisateur -->
+<div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-2xl rounded-5 overflow-hidden">
+            <div class="modal-header border-0 bg-slate-900 text-white p-4">
+                <h5 class="modal-title fw-black"><i class="bi bi-person-plus-fill me-2"></i>Nouveau Compte</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3 custom-da-form">{{ user_form.as_p }}</div>
+                    <button type="submit" name="btn_creer_user" class="btn btn-indigo w-100 py-3 rounded-pill fw-bold">Créer le Compte</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // Preview du nom de fichier lors de la sélection
+    document.getElementById('id_fichier')?.addEventListener('change', function() {
+        const fileName = this.files[0] ? this.files[0].name : "Cliquez pour sélectionner un fichier";
+        const display = document.getElementById('fileName');
+        if (display) {
+            display.innerText = fileName;
+            display.classList.add('text-indigo-600', 'fw-bold');
+        }
+    });
+</script>
+
+<style>
+    .nav-pills .nav-link { padding: 0.8rem 1.2rem; border-radius: 12px; color: #94a3b8; font-weight: 600; font-size: 0.9rem; transition: 0.3s; }
+    .nav-pills .nav-link:hover { color: white; background: rgba(99, 102, 241, 0.1); }
+    .nav-pills .nav-link.active { background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; box-shadow: 0 4px 15px -3px rgba(79, 70, 229, 0.3); }
+    
+    .mini-card { background: white; border-radius: 20px; border: 1px solid #eef2f6; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: 0.3s; padding: 1.25rem; }
+    .mini-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px -5px rgba(0,0,0,0.05); }
+
+    .x-small { font-size: 11px; }
+    .fw-black { font-weight: 800; }
+    .btn-indigo { background: #4f46e5; color: white; }
+    .btn-indigo:hover { background: #4338ca; color: white; }
+    
+    .light-form label { color: #94a3b8 !important; font-size: 0.75rem; font-weight: bold; margin-bottom: 4px; display: block; }
+    .light-form input, .light-form select, .light-form textarea { 
+        background: rgba(255,255,255,0.1) !important; 
+        border: 1px solid rgba(255,255,255,0.2) !important; 
+        color: white !important; 
+        font-size: 0.85rem; 
+        border-radius: 10px; 
+        padding: 0.6rem 1rem;
+        width: 100%;
+        margin-bottom: 1rem;
+    }
+    .light-form input:focus { background: rgba(255,255,255,0.15) !important; border-color: #6366f1 !important; outline: none; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2); }
+    
+    .custom-da-form label { font-size: 0.75rem; font-weight: bold; color: #64748b; margin-bottom: 4px; display: block; }
+    .custom-da-form input, .custom-da-form select, .custom-da-form textarea { 
+        border-radius: 10px; 
+        border: 1px solid #e2e8f0; 
+        font-size: 0.85rem; 
+        padding: 0.6rem 1rem; 
+        width: 100%;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
